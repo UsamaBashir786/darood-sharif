@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Darood Shareef Counter</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --emerald-50: #f0fdf4;
+    --emerald-100: #dcfce7;
+    --emerald-200: #bbf7d0;
+    --emerald-300: #86efac;
+    --emerald-400: #4ade80;
+    --emerald-500: #22c55e;
+    --emerald-600: #16a34a;
+    --emerald-700: #15803d;
+    --emerald-800: #166534;
+    --emerald-900: #14532d;
+    --gold-100: #fef9e7;
+    --gold-300: #f6d861;
+    --gold-400: #eab308;
+    --gold-600: #a16207;
+    --stone-50: #fafaf9;
+    --stone-100: #f5f5f4;
+    --stone-200: #e7e5e4;
+    --stone-300: #d6d3d1;
+    --stone-400: #a8a29e;
+    --stone-500: #78716c;
+    --stone-600: #57534e;
+    --stone-700: #44403c;
+    --stone-800: #292524;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.10), 0 4px 10px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f3ef;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    color: var(--stone-800);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative top pattern */
+  .app-header {
+    background: linear-gradient(135deg, #14532d 0%, #166534 50%, #15803d 100%);
+    padding: 48px 24px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border: 2px solid rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .app-header::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 130px; height: 130px;
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .geo-circle {
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 150px; height: 150px;
+    border: 2px solid rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+
+  .header-bismillah {
+    font-family: 'Amiri', serif;
+    font-size: 22px;
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    margin-bottom: 8px;
+    direction: rtl;
+    letter-spacing: 1px;
+  }
+  .header-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.55);
+    text-align: center;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header-subtitle {
+    font-size: 20px;
+    font-weight: 600;
+    color: white;
+    text-align: center;
+  }
+
+  /* Reciter Badge */
+  .reciter-banner {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: var(--radius-md);
+    padding: 10px 16px;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .reciter-avatar {
+    width: 32px; height: 32px;
+    background: var(--gold-300);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    color: var(--gold-600);
+    flex-shrink: 0;
+  }
+  .reciter-info { flex: 1; }
+  .reciter-label { font-size: 10px; color: rgba(255,255,255,0.5); font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+  .reciter-name { font-size: 14px; font-weight: 600; color: white; }
+  .change-btn {
+    background: none; border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px; padding: 4px 10px;
+    font-size: 11px; color: rgba(255,255,255,0.8);
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .change-btn:hover { background: rgba(255,255,255,0.1); }
+
+  /* Main content */
+  .main-content {
+    flex: 1;
+    padding: 0 20px 24px;
+    margin-top: -20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Darood Card */
+  .darood-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--stone-100);
+  }
+  .darood-arabic {
+    font-family: 'Amiri', serif;
+    font-size: 19px;
+    line-height: 1.9;
+    color: var(--stone-800);
+    text-align: center;
+    direction: rtl;
+    margin-bottom: 10px;
+    padding: 12px 8px;
+    background: var(--emerald-50);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--emerald-100);
+  }
+  .darood-transliteration {
+    font-size: 12px;
+    color: var(--stone-500);
+    text-align: center;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* Counter Section */
+  .counter-section {
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    padding: 28px 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--stone-100);
+    text-align: center;
+  }
+  .count-display {
+    font-size: 80px;
+    font-weight: 300;
+    color: var(--emerald-800);
+    line-height: 1;
+    margin-bottom: 4px;
+    letter-spacing: -4px;
+    font-family: 'DM Sans', sans-serif;
+    transition: transform 0.1s ease, color 0.1s ease;
+  }
+  .count-display.pulse {
+    transform: scale(1.05);
+    color: var(--emerald-600);
+  }
+  .count-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--stone-400);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .target-progress {
+    background: var(--stone-100);
+    border-radius: 100px;
+    height: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .target-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--emerald-500), var(--emerald-600));
+    border-radius: 100px;
+    transition: width 0.3s ease;
+  }
+  .target-text {
+    font-size: 12px;
+    color: var(--stone-400);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .target-text span:last-child { font-weight: 500; color: var(--emerald-700); }
+
+  /* Big Recite Button */
+  .recite-btn {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--emerald-600), var(--emerald-800));
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 auto;
+    box-shadow: 0 6px 20px rgba(22,101,52,0.35);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .recite-btn::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .recite-btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 3px 10px rgba(22,101,52,0.3);
+  }
+  .recite-btn svg { width: 32px; height: 32px; fill: white; opacity: 0.95; }
+  .recite-btn-text { font-size: 11px; font-weight: 600; color: white; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.9; }
+
+  /* Action Row */
+  .action-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .action-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--stone-200);
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--stone-600);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .action-btn:hover { background: var(--stone-50); border-color: var(--stone-300); }
+  .action-btn.danger:hover { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+  .action-btn svg { width: 16px; height: 16px; }
+
+  /* Announcement Feed */
+  .announce-section {
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--stone-100);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .announce-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--stone-100);
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    animation: livePulse 1.5s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .announce-header-text { font-size: 13px; font-weight: 600; color: var(--stone-700); }
+  .announce-header-count { margin-left: auto; font-size: 11px; color: var(--stone-400); background: var(--stone-100); padding: 2px 8px; border-radius: 100px; }
+
+  .announce-feed { max-height: 240px; overflow-y: auto; }
+  .announce-feed::-webkit-scrollbar { width: 4px; }
+  .announce-feed::-webkit-scrollbar-track { background: transparent; }
+  .announce-feed::-webkit-scrollbar-thumb { background: var(--stone-200); border-radius: 2px; }
+
+  .announce-item {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--stone-50);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    animation: slideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .announce-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--emerald-100);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    color: var(--emerald-700);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .announce-body { flex: 1; min-width: 0; }
+  .announce-name { font-size: 13px; font-weight: 600; color: var(--stone-700); margin-bottom: 1px; }
+  .announce-text { font-size: 12px; color: var(--stone-500); line-height: 1.4; }
+  .announce-text strong { color: var(--emerald-700); font-weight: 600; }
+  .announce-time { font-size: 10px; color: var(--stone-300); flex-shrink: 0; margin-top: 3px; }
+  .announce-empty { padding: 32px 18px; text-align: center; color: var(--stone-300); font-size: 13px; }
+
+  /* Stats Row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: white;
+    border: 1px solid var(--stone-100);
+    border-radius: var(--radius-lg);
+    padding: 14px 12px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-num { font-size: 22px; font-weight: 600; color: var(--emerald-800); line-height: 1; margin-bottom: 4px; }
+  .stat-lbl { font-size: 10px; color: var(--stone-400); text-transform: uppercase; letter-spacing: 1px; font-weight: 500; }
+
+  /* Target selector */
+  .target-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .target-chip {
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--stone-200);
+    background: white;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--stone-600);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .target-chip.active {
+    background: var(--emerald-800);
+    border-color: var(--emerald-800);
+    color: white;
+  }
+  .target-chip:hover:not(.active) { border-color: var(--emerald-400); color: var(--emerald-700); }
+
+  /* Name Input Screen */
+  .name-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .name-screen.open { opacity: 1; pointer-events: all; }
+  .name-sheet {
+    background: white;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: 32px 24px 40px;
+    width: 100%;
+    max-width: 420px;
+    transform: translateY(40px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+  .name-screen.open .name-sheet { transform: translateY(0); }
+  .sheet-handle { width: 40px; height: 4px; background: var(--stone-200); border-radius: 2px; margin: 0 auto 24px; }
+  .sheet-title { font-size: 20px; font-weight: 600; color: var(--stone-800); margin-bottom: 6px; }
+  .sheet-subtitle { font-size: 14px; color: var(--stone-500); margin-bottom: 24px; }
+  .name-input-wrap { position: relative; margin-bottom: 16px; }
+  .name-input {
+    width: 100%; padding: 14px 48px 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--stone-200);
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--stone-800);
+    background: var(--stone-50);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .name-input:focus { border-color: var(--emerald-500); background: white; }
+  .name-input-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--stone-400); }
+  .name-submit {
+    width: 100%; padding: 14px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--emerald-600), var(--emerald-800));
+    border: none; color: white;
+    font-size: 15px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(22,101,52,0.3);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .name-submit:active { transform: scale(0.98); }
+  .name-suggestions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .name-pill {
+    padding: 6px 12px; border-radius: 100px;
+    border: 1px solid var(--stone-200); background: white;
+    font-size: 12px; color: var(--stone-600); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .name-pill:hover { border-color: var(--emerald-400); color: var(--emerald-700); }
+
+  /* Milestone toast */
+  .milestone-toast {
+    position: fixed;
+    top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    background: var(--emerald-800);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 14px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(22,101,52,0.4);
+    z-index: 200;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .milestone-toast.show { transform: translateX(-50%) translateY(0); }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--stone-300);
+    padding: 8px 0 20px;
+    font-family: 'Amiri', serif;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="geo-circle"></div>
+    <p class="header-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+    <p class="header-title">Daily Remembrance</p>
+    <p class="header-subtitle">Darood Shareef Counter</p>
+    <div class="reciter-banner" id="reciterBanner">
+      <div class="reciter-avatar" id="reciterAvatar">?</div>
+      <div class="reciter-info">
+        <div class="reciter-label">Currently Reciting</div>
+        <div class="reciter-name" id="reciterNameDisplay">Tap to set your name</div>
+      </div>
+      <button class="change-btn" onclick="openNameSheet()">Change</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-content">
+
+    <!-- Darood Card -->
+    <div class="darood-card">
+      <div class="darood-arabic">اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ</div>
+      <p class="darood-transliteration">Allahumma salli 'alā Muhammadin wa 'alā āli Muhammad</p>
+    </div>
+
+    <!-- Target Chips -->
+    <div class="target-row" id="targetRow">
+      <div class="target-chip active" onclick="setTarget(11)">11×</div>
+      <div class="target-chip" onclick="setTarget(33)">33×</div>
+      <div class="target-chip" onclick="setTarget(100)">100×</div>
+      <div class="target-chip" onclick="setTarget(313)">313×</div>
+      <div class="target-chip" onclick="setTarget(500)">500×</div>
+      <div class="target-chip" onclick="setTarget(1000)">1000×</div>
+    </div>
+
+    <!-- Counter Section -->
+    <div class="counter-section">
+      <div class="count-display" id="countDisplay">0</div>
+      <div class="count-label">Times Recited</div>
+
+      <div class="target-progress">
+        <div class="target-fill" id="targetFill" style="width:0%"></div>
+      </div>
+      <div class="target-text">
+        <span>Progress to <span id="targetLabel">11</span>×</span>
+        <span id="progressPct">0%</span>
+      </div>
+
+      <button class="recite-btn" id="reciteBtn" onclick="recite()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="white" opacity="0"/>
+          <path d="M9 9l7 3-7 3V9z" fill="white"/>
+          <circle cx="12" cy="12" r="9" fill="none" stroke="white" stroke-width="1.5" opacity="0.4"/>
+        </svg>
+        <span class="recite-btn-text">Recited</span>
+      </button>
+
+      <div class="action-row">
+        <button class="action-btn" onclick="undoLast()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/></svg>
+          Undo
+        </button>
+        <button class="action-btn danger" onclick="confirmReset()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="totalAllTime">0</div>
+        <div class="stat-lbl">All Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="todayCount">0</div>
+        <div class="stat-lbl">Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="sessionCount">0</div>
+        <div class="stat-lbl">Session</div>
+      </div>
+    </div>
+
+    <!-- Live Announcements -->
+    <div class="announce-section">
+      <div class="announce-header">
+        <div class="live-dot"></div>
+        <span class="announce-header-text">Live Announcements</span>
+        <span class="announce-header-count" id="feedCount">0</span>
+      </div>
+      <div class="announce-feed" id="announceFeed">
+        <div class="announce-empty" id="emptyMsg">
+          🌿 Your recitations will appear here
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ</p>
+  </div>
+</div>
+
+<!-- Name Input Sheet -->
+<div class="name-screen" id="nameScreen">
+  <div class="name-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Who is reciting? 🌙</div>
+    <div class="sheet-subtitle">Enter your name to personalize the announcements</div>
+    <div class="name-suggestions" id="nameSuggestions"></div>
+    <div class="name-input-wrap">
+      <input class="name-input" type="text" id="nameInput" placeholder="Your name..." maxlength="30" onkeydown="if(event.key==='Enter') saveName()">
+      <svg class="name-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <button class="name-submit" onclick="saveName()">Start Reciting ✓</button>
+  </div>
+</div>
+
+<!-- Milestone Toast -->
+<div class="milestone-toast" id="milestoneToast">🌟 Milestone reached!</div>
+
+<script>
+// ── Storage (IndexedDB as lightweight persistent store) ──
+const DB_NAME = 'DaroodDB', DB_VER = 1;
+let db, state = {
+  reciterName: '',
+  count: 0,
+  target: 11,
+  totalAllTime: 0,
+  todayDate: new Date().toDateString(),
+  todayCount: 0,
+  sessionCount: 0,
+  announcements: [],
+  knownNames: []
+};
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('state')) d.createObjectStore('state');
+      if (!d.objectStoreNames.contains('announcements')) d.createObjectStore('announcements', {keyPath:'id', autoIncrement:true});
+    };
+    req.onsuccess = e => { db = e.target.result; res(db); };
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function saveState() {
+  if (!db) return;
+  const tx = db.transaction('state', 'readwrite');
+  tx.objectStore('state').put(JSON.stringify(state), 'main');
+}
+
+function loadState() {
+  return new Promise(res => {
+    if (!db) { res(); return; }
+    const tx = db.transaction('state', 'readonly');
+    const req = tx.objectStore('state').get('main');
+    req.onsuccess = () => {
+      if (req.result) {
+        const saved = JSON.parse(req.result);
+        // Reset daily count if new day
+        if (saved.todayDate !== new Date().toDateString()) {
+          saved.todayDate = new Date().toDateString();
+          saved.todayCount = 0;
+        }
+        saved.sessionCount = 0; // always reset session
+        saved.announcements = saved.announcements || [];
+        saved.knownNames = saved.knownNames || [];
+        Object.assign(state, saved);
+      }
+      res();
+    };
+    req.onerror = () => res();
+  });
+}
+
+// ── App Logic ──
+let milestones = new Set();
+
+function recite() {
+  if (!state.reciterName) { openNameSheet(); return; }
+  state.count++;
+  state.todayCount++;
+  state.sessionCount++;
+  state.totalAllTime++;
+
+  // Animate count
+  const el = document.getElementById('countDisplay');
+  el.classList.remove('pulse');
+  void el.offsetWidth;
+  el.classList.add('pulse');
+  setTimeout(() => el.classList.remove('pulse'), 150);
+
+  // Push announcement
+  addAnnouncement(state.reciterName, state.count);
+
+  // Check milestone
+  checkMilestone(state.count);
+
+  updateUI();
+  saveState();
+}
+
+function undoLast() {
+  if (state.count <= 0) return;
+  state.count--;
+  state.todayCount = Math.max(0, state.todayCount - 1);
+  state.sessionCount = Math.max(0, state.sessionCount - 1);
+  state.totalAllTime = Math.max(0, state.totalAllTime - 1);
+  // Remove last announcement
+  if (state.announcements.length > 0) state.announcements.shift();
+  updateUI();
+  saveState();
+}
+
+function confirmReset() {
+  if (state.count === 0) return;
+  if (!confirm(`Reset counter from ${state.count} to 0?`)) return;
+  state.count = 0;
+  state.sessionCount = 0;
+  state.announcements = [];
+  milestones.clear();
+  updateUI();
+  saveState();
+}
+
+function setTarget(n) {
+  state.target = n;
+  document.querySelectorAll('.target-chip').forEach(c => {
+    c.classList.toggle('active', parseInt(c.textContent) === n);
+  });
+  updateUI();
+  saveState();
+}
+
+function addAnnouncement(name, count) {
+  const msgs = [
+    `recited Darood for the <strong>${count}${ordinal(count)}</strong> time`,
+    `completed recitation #<strong>${count}</strong> — BarakAllahu Feek!`,
+    `has recited Darood <strong>${count}</strong> time${count===1?'':'s'} — MashaAllah!`,
+    `just recited — count now at <strong>${count}</strong>`,
+  ];
+  const msg = msgs[count % msgs.length];
+  const entry = { name, msg, time: now(), id: Date.now() };
+  state.announcements.unshift(entry);
+  if (state.announcements.length > 50) state.announcements.pop();
+  renderFeed();
+}
+
+function ordinal(n) {
+  const s = ['th','st','nd','rd'], v = n % 100;
+  return (s[(v-20)%10]||s[v]||s[0]);
+}
+
+function now() {
+  const d = new Date();
+  let h = d.getHours(), m = d.getMinutes().toString().padStart(2,'0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${ampm}`;
+}
+
+function getInitials(name) {
+  return name.split(' ').map(w => w[0]||'').join('').toUpperCase().slice(0,2) || '?';
+}
+
+function checkMilestone(count) {
+  const targets = [state.target, 11, 33, 100, 313, 500, 1000];
+  for (const t of targets) {
+    if (count === t && !milestones.has(t)) {
+      milestones.add(t);
+      showMilestone(`Alhamdulillah! ${t} Darood completed! 🌟`);
+      break;
+    }
+  }
+}
+
+function showMilestone(msg) {
+  const el = document.getElementById('milestoneToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function updateUI() {
+  document.getElementById('countDisplay').textContent = state.count;
+  document.getElementById('totalAllTime').textContent = state.totalAllTime;
+  document.getElementById('todayCount').textContent = state.todayCount;
+  document.getElementById('sessionCount').textContent = state.sessionCount;
+  document.getElementById('targetLabel').textContent = state.target;
+  const pct = Math.min(100, Math.round((state.count / state.target) * 100));
+  document.getElementById('targetFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+
+  if (state.reciterName) {
+    document.getElementById('reciterNameDisplay').textContent = state.reciterName;
+    document.getElementById('reciterAvatar').textContent = getInitials(state.reciterName);
+  }
+}
+
+function renderFeed() {
+  const feed = document.getElementById('announceFeed');
+  const empty = document.getElementById('emptyMsg');
+  document.getElementById('feedCount').textContent = state.announcements.length;
+
+  if (state.announcements.length === 0) {
+    feed.innerHTML = '<div class="announce-empty" id="emptyMsg">🌿 Your recitations will appear here</div>';
+    return;
+  }
+
+  const items = state.announcements.slice(0, 20).map(a => `
+    <div class="announce-item">
+      <div class="announce-avatar">${getInitials(a.name)}</div>
+      <div class="announce-body">
+        <div class="announce-name">${escHtml(a.name)}</div>
+        <div class="announce-text">${a.msg}</div>
+      </div>
+      <div class="announce-time">${a.time}</div>
+    </div>
+  `).join('');
+  feed.innerHTML = items;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Name Sheet ──
+function openNameSheet() {
+  document.getElementById('nameInput').value = state.reciterName || '';
+  renderNameSuggestions();
+  document.getElementById('nameScreen').classList.add('open');
+  setTimeout(() => document.getElementById('nameInput').focus(), 350);
+}
+
+function saveName() {
+  const val = document.getElementById('nameInput').value.trim();
+  if (!val) { document.getElementById('nameInput').focus(); return; }
+  state.reciterName = val;
+  if (!state.knownNames.includes(val)) {
+    state.knownNames.unshift(val);
+    if (state.knownNames.length > 6) state.knownNames.pop();
+  }
+  closeNameSheet();
+  updateUI();
+  saveState();
+}
+
+function closeNameSheet() {
+  document.getElementById('nameScreen').classList.remove('open');
+}
+
+function renderNameSuggestions() {
+  const wrap = document.getElementById('nameSuggestions');
+  wrap.innerHTML = state.knownNames.map(n =>
+    `<div class="name-pill" onclick="quickSelect('${escHtml(n)}')">${escHtml(n)}</div>`
+  ).join('');
+}
+
+function quickSelect(name) {
+  document.getElementById('nameInput').value = name;
+  saveName();
+}
+
+// Close sheet on backdrop click
+document.getElementById('nameScreen').addEventListener('click', function(e) {
+  if (e.target === this) closeNameSheet();
+});
+
+// ── Init ──
+async function init() {
+  await openDB();
+  await loadState();
+
+  // Sync target chips
+  document.querySelectorAll('.target-chip').forEach(c => {
+    c.classList.toggle('active', parseInt(c.textContent) === state.target);
+  });
+
+  updateUI();
+  renderFeed();
+
+  // Show name sheet if no name set
+  if (!state.reciterName) {
+    setTimeout(openNameSheet, 600);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
